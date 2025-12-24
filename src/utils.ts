@@ -12,7 +12,7 @@ export interface IEncryptedData {
 
 export function encrypt(apiKey: string, secretKey: string): IEncryptedData {
   // 控制台调试
-  console.log(`当前API-KEY: ${apiKey}, 当前API-SECRET-KEY: ${secretKey}`);
+  // console.log(`当前API-KEY: ${apiKey}, 当前API-SECRET-KEY: ${secretKey}`);
 
   // 获取请求体中的 JSON 字符串和解析后的对象
   let requestData: Record<string, unknown> = {};
@@ -49,14 +49,14 @@ export function encrypt(apiKey: string, secretKey: string): IEncryptedData {
     }
   });
 
-  console.log('签名字符串:', paramString);
+  // console.log('签名字符串:', paramString);
 
   // 生成签名
   const hash = crypto.MD5(paramString, crypto.enc.Utf8.parse(secretKey));
   const hashHex = crypto.enc.Hex.stringify(hash);
 
   // 输出签名结果到控制台
-  console.log('Generated Sign:', hashHex);
+  // console.log('Generated Sign:', hashHex);
 
   return {
     apiKey,

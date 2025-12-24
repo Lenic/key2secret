@@ -1,8 +1,10 @@
 import { useCallback, useState, type FormEvent } from 'react';
+import { fromFetch } from 'rxjs/fetch'
 
 import { encrypt } from './utils';
 
 import './App.css';
+import { EMPTY, map, switchMap } from 'rxjs';
 
 function App() {
   const [apiKey, setApiKey] = useState('');
@@ -43,9 +45,41 @@ function App() {
     []
   );
 
+  const handleRefreshCode = useCallback(() => {
+    const form = document.getElementById('form-key') as HTMLFormElement;
+
+    const txtKey = form.elements.namedItem('key') as HTMLInputElement;
+    const txtSecret = form.elements.namedItem('secret') as HTMLInputElement;
+
+    const apiKey = txtKey.value.trim();
+    const secretKey = txtSecret.value.trim();
+
+    const res = encrypt(apiKey, secretKey);
+
+    debugger;
+    fromFetch('/api/admin/api/third/login/v2', {
+      method: 'post',
+      headers: {
+        'API-KEY': res.apiKey,
+        'API-SECRET-KEY': res.secretKey,
+        'API-SIGN': res.hashHex,
+        'API-REQUEST-ID': res.apiRequestId,
+        'API-TIMESTAMP': res.apiTimestamp.toString(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        "username": "lenicvv001"
+      })
+    })
+      .pipe(switchMap(v => v.ok ? v.json() : EMPTY))
+      .subscribe(v => {
+        console.log(v);
+      })
+  }, [])
+
   return (
     <div>
-      <form onSubmit={handleSubmit}>
+      <form id='form-key' onSubmit={handleSubmit}>
         <div style={{ display: 'flex' }}>
           <label
             htmlFor="txtKey"
@@ -66,6 +100,7 @@ function App() {
         </div>
         <div style={{ marginTop: 8 }}>
           <button type="submit">Calculate</button>
+          <button type="button" style={{ marginLeft: "8px" }} onClick={handleRefreshCode}>RefreshCode</button>
         </div>
       </form>
       <p className="read-the-docs">
