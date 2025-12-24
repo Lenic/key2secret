@@ -15,7 +15,7 @@ export function encrypt(apiKey: string, secretKey: string): IEncryptedData {
   // console.log(`当前API-KEY: ${apiKey}, 当前API-SECRET-KEY: ${secretKey}`);
 
   // 获取请求体中的 JSON 字符串和解析后的对象
-  let requestData: Record<string, unknown> = {};
+  const requestData: Record<string, unknown> = {};
 
   // 获取当前时间戳和请求ID
   const apiTimestamp = Date.now();
@@ -30,10 +30,13 @@ export function encrypt(apiKey: string, secretKey: string): IEncryptedData {
   // 对请求数据进行排序
   const sortedParams = Object.keys(requestData)
     .sort()
-    .reduce((result, key) => {
-      result[key] = requestData[key];
-      return result;
-    }, {} as Record<string, unknown>);
+    .reduce(
+      (result, key) => {
+        result[key] = requestData[key];
+        return result;
+      },
+      {} as Record<string, unknown>,
+    );
 
   // 添加 API_SECRET_KEY 到排序后的参数，确保排序包含秘钥
   sortedParams['API-SECRET-KEY'] = secretKey;
@@ -41,7 +44,7 @@ export function encrypt(apiKey: string, secretKey: string): IEncryptedData {
   // 拼接签名字符串
   let paramString = '';
   Object.keys(sortedParams).forEach((key) => {
-    let value = sortedParams[key];
+    const value = sortedParams[key];
     if (Array.isArray(value) && typeof value === 'object') {
       paramString += key + JSON.stringify(value);
     } else {
